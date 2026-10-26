@@ -104,3 +104,50 @@ describe("/api/admin/*", () => {
     }
   });
 });
+
+describe("crawler counting", () => {
+  const GPTBOT = "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)";
+  const BROWSER = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
+  const fetchMock = vi.fn(async () => new Response(null, { status: 204 }));
+  const run = async (url: string, ua: string) => {
+    const pending: Promise<unknown>[] = [];
+    const res = await proxy(new Request(url, { headers: { "user-agent": ua } }), { waitUntil: (p) => pending.push(p) });
+    await Promise.all(pending);
+    return { res, pending };
+  };
+  beforeEach(() => {
+    fetchMock.mockClear();
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubEnv("SUPABASE_URL", "https://db.test");
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "srk");
+  });
+  afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+
+  it("records a known bot in the background, by request kind", async () => {
+    for (const [path, kind] of [["/blog", "page"], ["/robots.txt", "robots"], ["/sitemap.xml", "sitemap"], ["/llms.txt", "llms"]]) {
+      fetchMock.mockClear();
+      const { res } = await run(`${SITE}${path}`, GPTBOT);
+      expect(res.status).toBe(200);
+      expect(fetchMock).toHaveBeenCalledOnce();
+      const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+      expect(url).toBe("https://db.test/rest/v1/rpc/record_crawler_hit");
+      expect(JSON.parse(String(init.body))).toEqual({ p_crawler: "gptbot", p_kind: kind });
+    }
+  });
+  it("adds nothing for a browser", async () => {
+    const { pending } = await run(`${SITE}/`, BROWSER);
+    expect(pending).toHaveLength(0);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+  it("does not count the apex redirect, only the www request it leads to", async () => {
+    const { res, pending } = await run("https://aegontech.dev/", GPTBOT);
+    expect(res.status).toBe(301);
+    expect(pending).toHaveLength(0);
+  });
+  it("leaves crawler files' headers as before", async () => {
+    const bot = (await run(`${SITE}/robots.txt`, GPTBOT)).res;
+    const plain = await call(`${SITE}/robots.txt`);
+    expect(bot.headers.get("cache-control")).toBe(plain.headers.get("cache-control"));
+    expect(bot.headers.get("content-security-policy")).toBe(plain.headers.get("content-security-policy"));
+  });
+});

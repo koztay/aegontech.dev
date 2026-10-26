@@ -1,126 +1,34 @@
 /**
- * llms.txt API route for AegonTech API documentation
- * Provides structured information about public APIs for LLM consumption
- *
- * Format specification: https://llmstxt.org/
+ * /llms.txt (https://llmstxt.org): what the site is, for AI assistants. Generated from the same tables the pages read,
+ * revalidated hourly. Queries here do NOT fall back to the pages' placeholder items, so nothing invented gets listed;
+ * a failed query only leaves its section out.
  */
+import { getDb, unwrap } from "@/lib/db/supabase";
+import { buildLlmsTxt, normalizeSiteUrl, type LlmsTxtData } from "@/lib/seo/llms-txt";
 
-import { NextResponse } from 'next/server'
+export const revalidate = 3600;
 
-// ==================
-// API Endpoint Definitions
-// ==================
-
-const API_ENDPOINTS = [
-  {
-    url: "/api/data/blog",
-    method: "GET",
-    description: "Retrieve all published blog posts",
-    response: {
-      type: "Array<BlogPost>",
-      fields: ["id", "slug", "title", "excerpt", "content", "featuredImage", "publishedAt", "status"],
-    },
-  },
-  {
-    url: "/api/data/blog/{slug}",
-    method: "GET",
-    description: "Retrieve a specific blog post by slug",
-    parameters: [
-      {
-        name: "slug",
-        type: "string",
-        required: true,
-        description: "The unique slug identifier for the blog post",
-      },
-    ],
-    response: "BlogPost object",
-  },
-  {
-    url: "/api/data/portfolio",
-    method: "GET",
-    description: "Retrieve all portfolio items",
-    response: {
-      type: "Array<PortfolioItem>",
-      fields: ["id", "title", "description", "type", "screenshot", "links"],
-    },
-  },
-  {
-    url: "/api/data/services",
-    method: "GET",
-    description: "Retrieve all services offered",
-    response: {
-      type: "Array<Service>",
-      fields: ["id", "icon", "title", "description"],
-    },
-  },
-];
-
-// ==================
-// Data Schemas
-// ==================
-
-const DATA_SCHEMAS = {
-  BlogPost: {
-    fields: ["id", "slug", "title", "excerpt", "content", "featuredImage", "publishedAt", "status"],
-  },
-  PortfolioItem: {
-    fields: ["id", "title", "description", "type", "screenshot", "links"],
-  },
-  Service: {
-    fields: ["id", "icon", "title", "description"],
-  },
-};
-
-// ==================
-// Generate llms.txt Content
-// ==================
-
-function generateLlmsTxt(): string {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.aegontech.dev";
-
-  // Remove trailing slash from base URL for consistency
-  const siteUrl = baseUrl.endsWith("/") ? baseUrl.slice(0, -1) : baseUrl;
-
-  const lines: string[] = [];
-
-  // H1 header - MUST be the first element
-  lines.push("# AegonTech API Documentation");
-  lines.push("");
-
-  // Blockquote for description
-  lines.push("> AegonTech provides public APIs for accessing blog posts, portfolio items, and services. All endpoints return JSON data and require no authentication. Rate limiting is set to 100 requests per hour per IP address.");
-  lines.push("");
-
-  // API Endpoints section (H2)
-  lines.push("## API Endpoints");
-  lines.push("");
-  lines.push(`- [Blog Posts API](${siteUrl}/api/data/blog): GET - Retrieve all published blog posts with pagination support`);
-  lines.push(`- [Blog Post by Slug](${siteUrl}/api/data/blog/{slug}): GET - Retrieve a specific blog post by its slug`);
-  lines.push(`- [Portfolio Items API](${siteUrl}/api/data/portfolio): GET - Retrieve all portfolio items`);
-  lines.push(`- [Services API](${siteUrl}/api/data/services): GET - Retrieve all services offered`);
-  lines.push("");
-
-  // Important Pages section (H2)
-  lines.push("## Important Pages");
-  lines.push("");
-  lines.push(`- [Home Page](${siteUrl}): Main landing page`);
-  lines.push(`- [Blog](${siteUrl}/blog): All blog posts with pagination`);
-  lines.push(`- [Portfolio](${siteUrl}/portfolio): Portfolio showcase`);
-  lines.push("");
-
-  return lines.join("\n");
+async function rows<T>(label: string, query: () => PromiseLike<{ data: T[] | null; error: { message: string } | null }>): Promise<T[]> {
+  try {
+    return unwrap(await query()) ?? [];
+  } catch (error) {
+    console.warn(`llms.txt: ${label} unavailable`, error instanceof Error ? error.message : error);
+    return [];
+  }
 }
 
-// ==================
-// API Route Handler
-// ==================
-
 export async function GET() {
-  const content = generateLlmsTxt();
-  
-  return new NextResponse(content, {
-    headers: {
-      'Content-Type': 'text/plain',
-    },
-  });
+  const [services, portfolio, posts] = await Promise.all([
+    rows<LlmsTxtData["services"][number]>("services", () =>
+      getDb().from("services").select("title, description").order("sort_order", { ascending: true }).order("id")),
+    rows<LlmsTxtData["portfolio"][number]>("portfolio", () =>
+      getDb().from("portfolio_items").select("title, description, type").eq("published", true)
+        .order("created_at", { ascending: false }).order("id")),
+    rows<LlmsTxtData["posts"][number]>("blog", () =>
+      getDb().from("blog_posts").select("slug, title, excerpt").eq("status", "published")
+        .order("published_at", { ascending: false }).order("id").limit(100)),
+  ]);
+
+  const body = buildLlmsTxt({ siteUrl: normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL), services, portfolio, posts });
+  return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 }

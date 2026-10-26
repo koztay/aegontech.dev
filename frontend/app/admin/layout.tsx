@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { SESSION_COOKIE, verifySession } from "@/lib/auth/session";
-import { LayoutDashboard, FolderKanban, FileText, LogOut, Image as ImageIcon } from "lucide-react";
+import { LayoutDashboard, FolderKanban, FileText, LogOut, Image as ImageIcon, Bot } from "lucide-react";
 
 export default async function AdminLayout({
   children,
@@ -47,6 +47,10 @@ export default async function AdminLayout({
           <Link href="/admin/media" className={navLink}>
             <ImageIcon className="h-[18px] w-[18px]" />
             <span>Media</span>
+          </Link>
+          <Link href="/admin/crawlers" className={navLink}>
+            <Bot className="h-[18px] w-[18px]" />
+            <span>Crawler reports</span>
           </Link>
         </nav>
         <div className="border-t border-border p-4">

@@ -1,6 +1,8 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextFetchEvent } from "next/server";
 import { requireAdmin } from "@/lib/auth/api-auth";
 import { getSessionCookie, verifySession } from "@/lib/auth/session";
+import { crawlerKindOf, detectCrawler } from "@/lib/crawlers/known";
+import { recordCrawlerHit } from "@/lib/crawlers/record";
 
 const cachePage = "public, s-maxage=300, stale-while-revalidate=60";
 const cacheApi = "no-store";
@@ -35,7 +37,7 @@ function applySecurityHeaders(response: NextResponse) {
     response.headers.set("Cross-Origin-Opener-Policy", "same-origin");
 }
 
-export async function proxy(request: Request) {
+export async function proxy(request: Request, event?: Pick<NextFetchEvent, "waitUntil">) {
     const url = new URL(request.url);
 
     // Redirect non-www to www for SEO canonicalization
@@ -43,6 +45,14 @@ export async function proxy(request: Request) {
     if (hostname === 'aegontech.dev') {
         url.hostname = 'www.aegontech.dev';
         return NextResponse.redirect(url, 301);
+    }
+
+    // Admin › Crawler reports: count known bots in the background (never delays the response). Cached pages pass
+    // through here too, so this sees every bot request, unlike the function logs. Counted after the www redirect so a
+    // bot that follows it is counted once.
+    const crawler = detectCrawler(request.headers.get("user-agent"));
+    if (crawler && event) {
+        event.waitUntil(recordCrawlerHit(crawler.id, crawlerKindOf(url.pathname)));
     }
 
     const isApi = url.pathname.startsWith("/api/");
