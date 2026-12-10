@@ -60,11 +60,9 @@ export default function RemoticPrivacy() {
                 never see your card or billing details.
               </p>
               <p>
-                To know whether Pro is unlocked, the app uses RevenueCat, a service that validates purchases. RevenueCat
-                receives a random identifier created for your installation, your purchase records for this app, and
-                technical details sent with any network request, such as IP address, device model, operating system
-                version and country. It does not receive your name or email address from the app. See the{" "}
-                <a href="https://www.revenuecat.com/privacy">RevenueCat privacy policy</a>.
+                To know whether Pro is unlocked, the app asks the App Store or Google Play on your device which
+                purchases your store account holds for this app. No other service is involved and we do not receive
+                your purchase records.
               </p>
             </>
           ),
