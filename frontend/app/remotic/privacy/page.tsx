@@ -12,7 +12,7 @@ export default function RemoticPrivacy() {
     <LegalPage
       product="Remotic"
       title="Privacy Policy"
-      updated="December 10, 2026"
+      updated="December 16, 2026"
       intro={
         <>
           <p>
@@ -52,6 +52,23 @@ export default function RemoticPrivacy() {
           ),
         },
         {
+          heading: "Microphone",
+          body: (
+            <>
+              <p>
+                Voice search is optional. The app asks for the microphone the first time you use it and records only
+                while it shows that it is listening: after you press the microphone key, or after you press the voice
+                search button of an app on your TV.
+              </p>
+              <p>
+                The sound goes straight from your phone to your TV over your own network. The app does not keep it and
+                we never receive it. Your TV, or the app on it that asked, turns it into text with its own voice
+                service, usually Google&apos;s. Their privacy policies apply to that step.
+              </p>
+            </>
+          ),
+        },
+        {
           heading: "Purchases",
           body: (
             <>
@@ -73,7 +90,7 @@ export default function RemoticPrivacy() {
             <ul>
               <li>No name, email address or account.</li>
               <li>No location.</li>
-              <li>No list of the apps on your TV and no record of what you watch or type.</li>
+              <li>No list of the apps on your TV and no record of what you watch, type or say.</li>
               <li>No advertising identifiers and no tracking across apps or websites.</li>
             </ul>
           ),
