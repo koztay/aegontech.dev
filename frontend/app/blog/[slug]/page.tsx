@@ -1,5 +1,6 @@
 import { BlogDetail } from "@/components/blog";
 import { PublicShell } from "@/components/shell/PublicShell";
+import { StartProject } from "@/components/shell/StartProject";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buildPageMeta, buildArticleSchema, buildBreadcrumbSchema } from "@/lib/seo/meta";
 import type { Metadata } from "next";
@@ -63,18 +64,13 @@ export default async function BlogDetailPage({ params }: PageProps) {
     ]
   });
 
-  const navigationItems = [
-    { label: "Work", href: "/#work" },
-    { label: "Portfolio", href: "/portfolio" },
-    { label: "Blog", href: "/blog" },
-    { label: "Contact", href: "/#contact" },
-  ];
 
   return (
-    <PublicShell navigationItems={navigationItems} currentPath="/blog">
+    <PublicShell currentPath="/blog">
       <JsonLd schema={articleSchema} />
       <JsonLd schema={breadcrumbSchema} />
-      <BlogDetail post={post} onBack={() => {}} />
+      <BlogDetail post={post} />
+      <StartProject />
     </PublicShell>
   );
 }

@@ -17,22 +17,6 @@ export interface Service {
     description: string;
 }
 
-export interface TeamMember {
-    id: string;
-    name: string;
-    role: string;
-    bio: string;
-    photoUrl: string;
-}
-
-export interface Testimonial {
-    id: string;
-    quote: string;
-    clientName: string;
-    clientCompany: string;
-    clientPhotoUrl?: string;
-}
-
 export interface FeaturedPortfolioItem {
     id: string;
     title: string;
@@ -137,15 +121,6 @@ export interface ServicesSectionProps {
     services: Service[];
 }
 
-export interface TeamSectionProps {
-    members: TeamMember[];
-    onMemberClick?: (id: string) => void;
-}
-
-export interface TestimonialsSectionProps {
-    testimonials: Testimonial[];
-}
-
 export interface PortfolioPreviewProps {
     items: FeaturedPortfolioItem[];
     onItemClick?: (id: string) => void;
@@ -155,35 +130,6 @@ export interface PortfolioPreviewProps {
 export interface ContactSectionProps {
     contactInfo: ContactInfo;
     onSubmit?: (data: ContactFormData) => Promise<void>;
-}
-
-export interface LandingPageProps {
-    heroContent: HeroContent;
-    services: Service[];
-    teamMembers: TeamMember[];
-    testimonials: Testimonial[];
-    featuredPortfolioItems: FeaturedPortfolioItem[];
-    contactInfo: ContactInfo;
-    onPortfolioItemClick?: (id: string) => void;
-    onViewAllPortfolio?: () => void;
-    onTeamMemberClick?: (id: string) => void;
-    onContactSubmit?: (data: ContactFormData) => Promise<void>;
-    onCtaClick?: () => void;
-}
-
-export interface PortfolioGridProps {
-    items: PortfolioItem[];
-    onExternalLink?: (url: string) => void;
-}
-
-export interface PortfolioCardProps {
-    item: PortfolioItem;
-    onExternalLink?: (url: string) => void;
-}
-
-export interface BlogListProps {
-    posts: BlogPost[];
-    onPostClick?: (slug: string) => void;
 }
 
 export interface BlogCardProps {

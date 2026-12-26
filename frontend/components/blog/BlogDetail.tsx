@@ -1,8 +1,21 @@
 import type { BlogDetailProps } from "@/lib/types";
 import { ArrowLeft } from "lucide-react";
 import ReactMarkdown from "react-markdown";
+import rehypeRaw from "rehype-raw";
+import rehypeSanitize from "rehype-sanitize";
+import { normalizePostContent } from "@/lib/post-content";
 import Link from "next/link";
 import Image from "next/image";
+
+function isOwnStorage(src: string | undefined): boolean {
+  try {
+    return (
+      new URL(src ?? "").host === new URL(process.env.SUPABASE_URL ?? "").host
+    );
+  } catch {
+    return false;
+  }
+}
 
 export function BlogDetail({ post }: BlogDetailProps) {
   const publishedDate = new Date(post.publishedAt);
@@ -11,29 +24,29 @@ export function BlogDetail({ post }: BlogDetailProps) {
     year: "numeric",
     month: "long",
     day: "numeric",
+    timeZone: "UTC",
   });
 
   return (
-    <article className="py-20 sm:py-24">
+    <article className="py-12 sm:py-16">
       <div className="mx-auto max-w-3xl px-6 sm:px-8">
         {/* Back */}
         <Link
           href="/blog"
-          className="link-under font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground hover:text-foreground"
+          className="inline-flex h-11 items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
-          <ArrowLeft className="h-3.5 w-3.5" /> Back to blog
+          <ArrowLeft className="h-4 w-4" /> Back to blog
         </Link>
 
         {/* Meta + title */}
-        <header className="mt-10">
+        <header className="mt-6">
           <time
             dateTime={isoDate}
-            className="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground"
+            className="text-sm text-muted-foreground"
           >
-            <span className="signal-tick rotate-45" aria-hidden />
             {formattedDate}
           </time>
-          <h1 className="mt-5 text-display-sm font-semibold leading-tight text-foreground">
+          <h1 className="mt-4 text-balance text-section font-semibold leading-tight text-foreground">
             {post.title}
           </h1>
         </header>
@@ -42,7 +55,7 @@ export function BlogDetail({ post }: BlogDetailProps) {
         <div className="panel relative mt-10 aspect-[16/9] overflow-hidden rounded-md bg-surface-2">
           <Image
             src={post.featuredImage}
-            alt={post.title}
+            alt=""
             fill
             priority
             sizes="(max-width: 768px) 100vw, 768px"
@@ -52,8 +65,9 @@ export function BlogDetail({ post }: BlogDetailProps) {
         </div>
 
         {/* Content */}
-        <div className="mt-12 max-w-none">
+        <div className="mt-12 max-w-[68ch] break-words">
           <ReactMarkdown
+            rehypePlugins={[rehypeRaw, rehypeSanitize]}
             components={{
               h2: ({ node, ...props }) => (
                 <h2
@@ -74,7 +88,7 @@ export function BlogDetail({ post }: BlogDetailProps) {
                 <strong className="font-semibold text-foreground" {...props} />
               ),
               a: ({ node, ...props }) => (
-                <a className="text-signal underline underline-offset-4 hover:text-signal-bright" {...props} />
+                <a className="text-link" {...props} />
               ),
               ul: ({ node, ...props }) => (
                 <ul className="my-5 list-disc space-y-2 pl-5 text-muted-foreground marker:text-signal" {...props} />
@@ -91,34 +105,37 @@ export function BlogDetail({ post }: BlogDetailProps) {
                   {...props}
                 />
               ),
+              code: ({ node, ...props }) => (
+                <code className="font-mono text-[0.9em] text-foreground" {...props} />
+              ),
+              pre: ({ node, ...props }) => (
+                <pre
+                  className="my-6 overflow-x-auto rounded-md border border-border bg-surface-2 p-4 text-sm"
+                  {...props}
+                />
+              ),
               img: ({ node, ...props }) => {
                 const src = props.src as string;
-                const isExternal = src?.startsWith("http");
-                if (isExternal) {
-                  return (
-                    <img
-                      alt={props.alt || "Blog content image"}
-                      className="my-8 h-auto w-full rounded-md border border-border"
-                      loading="lazy"
-                      {...props}
-                    />
-                  );
+                const alt = props.alt || "";
+                const className = "my-8 h-auto w-full rounded-md border border-border";
+                // Only our own storage is allowed through the image optimizer
+                if (!src?.startsWith("/") && !isOwnStorage(src)) {
+                  return <img src={src} alt={alt} className={className} loading="lazy" />;
                 }
                 return (
                   <Image
                     src={src}
-                    alt={props.alt || "Blog content image"}
-                    width={800}
-                    height={450}
-                    className="my-8 rounded-md border border-border"
-                    loading="lazy"
-                    sizes="(max-width: 768px) 100vw, 800px"
+                    alt={alt}
+                    width={1024}
+                    height={1024}
+                    className={className}
+                    sizes="(max-width: 768px) 100vw, 640px"
                   />
                 );
               },
             }}
           >
-            {post.content}
+            {normalizePostContent(post.content)}
           </ReactMarkdown>
         </div>
       </div>

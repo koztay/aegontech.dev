@@ -1,28 +1,26 @@
 "use client";
 
-import { Menu, X, Sun, Moon, ArrowUpRight } from "lucide-react";
+import { Sun, Moon } from "lucide-react";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 
-interface NavItem {
-  label: string;
-  href: string;
-  isActive?: boolean;
-}
-
 interface PublicShellProps {
   children: React.ReactNode;
-  navigationItems: NavItem[];
   currentPath?: string;
 }
+
+const NAV = [
+  { label: "Portfolio", href: "/portfolio" },
+  { label: "Blog", href: "/blog" },
+];
 
 /* Brand mark tinted with the signal gold via CSS mask, so it tracks the theme
    accent automatically (deeper gold on light, brighter on dark). Kept inline so
    the mask url() resolves at runtime rather than through the CSS bundler. */
 const logoMarkStyle: React.CSSProperties = {
   backgroundColor: "hsl(var(--signal))",
-  WebkitMaskImage: "url(/assets/aegontech-logo.png)",
-  maskImage: "url(/assets/aegontech-logo.png)",
+  WebkitMaskImage: "url(/assets/aegontech-mark.png)",
+  maskImage: "url(/assets/aegontech-mark.png)",
   WebkitMaskRepeat: "no-repeat",
   maskRepeat: "no-repeat",
   WebkitMaskPosition: "center",
@@ -31,12 +29,7 @@ const logoMarkStyle: React.CSSProperties = {
   maskSize: "contain",
 };
 
-export function PublicShell({
-  children,
-  navigationItems,
-  currentPath = "/",
-}: PublicShellProps) {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+export function PublicShell({ children, currentPath = "/" }: PublicShellProps) {
   const [isDarkMode, setIsDarkMode] = useState(true);
   const [scrolled, setScrolled] = useState(false);
 
@@ -61,175 +54,115 @@ export function PublicShell({
     document.documentElement.classList.toggle("dark", next);
   };
 
+  const themeLabel = isDarkMode ? "Switch to light theme" : "Switch to dark theme";
+  const ThemeIcon = isDarkMode ? Sun : Moon;
+
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
+    <div className="flex min-h-screen flex-col bg-background">
+      <a
+        href="#main"
+        className="btn-signal sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[60] focus:inline-flex focus:px-6"
+      >
+        Skip to content
+      </a>
+
       <header
-        className={`sticky top-0 z-50 transition-all duration-300 ${
+        className={`sticky top-0 z-50 border-b transition-colors duration-300 ${
           scrolled
-            ? "border-b border-border bg-background/80 backdrop-blur-xl"
-            : "border-b border-transparent bg-transparent"
+            ? "border-border bg-background/90 backdrop-blur-xl"
+            : "border-transparent bg-background"
         }`}
       >
-        <nav className="mx-auto max-w-8xl px-6 sm:px-8 lg:px-16">
-          <div className="flex h-16 items-center justify-between">
-            {/* Logo */}
-            <Link href="/" className="group flex items-center gap-2.5">
-              <span
-                aria-hidden
-                style={logoMarkStyle}
-                className="h-8 w-8 transition-opacity group-hover:opacity-80"
-              />
-              <span className="font-display text-base font-semibold tracking-tight text-foreground">
-                AEGONTECH
-              </span>
-            </Link>
+        <nav
+          aria-label="Main"
+          className="mx-auto flex h-16 max-w-8xl items-center justify-between px-4 sm:px-8 lg:px-16"
+        >
+          <Link
+            href="/"
+            aria-label="Aegontech home"
+            className="group flex h-11 min-w-11 items-center gap-2.5"
+          >
+            <span
+              aria-hidden
+              style={logoMarkStyle}
+              className="h-8 w-8 transition-opacity group-hover:opacity-80"
+            />
+            <span className="hidden font-display text-base font-semibold tracking-tight text-foreground sm:inline">
+              AEGONTECH
+            </span>
+          </Link>
 
-            {/* Desktop nav */}
-            <div className="hidden items-center gap-8 md:flex">
-              {navigationItems.map((item) => {
-                const active = currentPath === item.href || item.isActive;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`link-under font-mono text-[11px] uppercase tracking-[0.18em] transition-colors ${
-                      active
-                        ? "text-foreground"
-                        : "text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </div>
-
-            {/* Right */}
-            <div className="flex items-center gap-2">
-              <button
-                onClick={toggleDarkMode}
-                aria-label="Toggle theme"
-                className="rounded-sm p-2.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-              >
-                {isDarkMode ? (
-                  <Sun className="h-[18px] w-[18px]" />
-                ) : (
-                  <Moon className="h-[18px] w-[18px]" />
-                )}
-              </button>
-
-              <Link
-                href="/#contact"
-                className="hidden items-center gap-1.5 rounded-sm bg-signal px-5 py-2 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-primary-foreground transition-colors hover:bg-signal-bright sm:inline-flex"
-              >
-                Start a project
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
-
-              <button
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                aria-label="Toggle menu"
-                aria-expanded={mobileMenuOpen}
-                className="rounded-sm p-2.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground md:hidden"
-              >
-                {mobileMenuOpen ? (
-                  <X className="h-5 w-5" />
-                ) : (
-                  <Menu className="h-5 w-5" />
-                )}
-              </button>
-            </div>
-          </div>
-
-          {/* Mobile nav */}
-          {mobileMenuOpen && (
-            <div className="border-t border-border py-4 md:hidden">
-              <div className="flex flex-col gap-1">
-                {navigationItems.map((item) => {
-                  const active = currentPath === item.href || item.isActive;
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className={`rounded-sm px-4 py-2.5 font-mono text-xs uppercase tracking-[0.16em] transition-colors ${
-                        active
-                          ? "bg-secondary text-foreground"
-                          : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-                      }`}
-                    >
-                      {item.label}
-                    </Link>
-                  );
-                })}
+          <div className="flex items-center sm:gap-2">
+            {NAV.map((item) => {
+              const active = currentPath === item.href;
+              return (
                 <Link
-                  href="/#contact"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="mt-2 inline-flex items-center justify-center gap-1.5 rounded-sm bg-signal px-5 py-2.5 font-mono text-xs font-medium uppercase tracking-[0.14em] text-primary-foreground"
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`inline-flex h-11 items-center px-2 text-sm font-medium underline-offset-8 min-[360px]:px-3 transition-colors hover:text-foreground sm:px-4 ${
+                    active
+                      ? "text-foreground underline decoration-signal decoration-2"
+                      : "text-muted-foreground"
+                  }`}
                 >
-                  Start a project
-                  <ArrowUpRight className="h-4 w-4" />
+                  {item.label}
                 </Link>
-              </div>
-            </div>
-          )}
+              );
+            })}
+            {/* On phones the theme switch lives in the footer */}
+            <button
+              type="button"
+              onClick={toggleDarkMode}
+              aria-label={themeLabel}
+              className="hidden h-11 w-11 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground sm:inline-flex"
+            >
+              <ThemeIcon className="h-[18px] w-[18px]" />
+            </button>
+            <Link href="/#contact" className="btn-signal ml-1 whitespace-nowrap px-3 sm:ml-2 sm:px-5">
+              Start a project
+            </Link>
+          </div>
         </nav>
       </header>
 
-      {/* Main */}
-      <main>{children}</main>
+      <main id="main" className="flex-1">
+        {children}
+      </main>
 
-      {/* Footer */}
-      <footer className="relative overflow-hidden border-t border-border bg-surface-2/40">
-        <div className="mx-auto max-w-8xl px-6 sm:px-8 lg:px-16">
-          <div className="flex flex-col gap-12 py-16 md:flex-row md:items-start md:justify-between">
-            <div className="max-w-sm">
-              <div className="flex items-center gap-2.5">
-                <span aria-hidden style={logoMarkStyle} className="h-8 w-8" />
-                <span className="font-display text-base font-semibold tracking-tight text-foreground">
-                  AEGONTECH
-                </span>
-              </div>
-              <p className="mt-5 text-sm leading-relaxed text-muted-foreground">
-                A software product studio. We design, build, and ship SaaS
-                platforms and mobile apps that businesses run on.
-              </p>
-            </div>
-
-            <div className="flex gap-16">
-              <div className="flex flex-col gap-3">
-                <span className="mono-label mb-1">Navigate</span>
-                {navigationItems.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className="link-under text-sm text-muted-foreground transition-colors hover:text-foreground"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-              </div>
-              <div className="flex flex-col gap-3">
-                <span className="mono-label mb-1">Studio</span>
-                <span className="font-mono text-[11px] leading-relaxed tracking-[0.14em] text-muted-foreground">
-                  39.1559&deg; N
-                  <br />
-                  75.5272&deg; W
-                </span>
-                <span className="text-sm text-muted-foreground">Dover, DE</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-col items-start justify-between gap-4 border-t border-border py-8 sm:flex-row sm:items-center">
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+      <footer className="border-t border-border">
+        <div className="mx-auto flex max-w-8xl flex-col gap-10 px-6 py-12 sm:px-8 md:flex-row md:items-start md:justify-between lg:px-16">
+          <div className="max-w-sm">
+            <p className="font-display text-base font-semibold tracking-tight text-foreground">
+              AEGONTECH
+            </p>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              A software product studio. We design, build, and ship SaaS
+              platforms and mobile apps.
+            </p>
+            <p className="mt-6 text-sm text-muted-foreground">
               © {new Date().getFullYear()} Aegontech LLC
             </p>
-            <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
-              <span className="signal-tick rotate-45" aria-hidden />
-              Built in Dover, DE
-            </p>
+          </div>
+
+          <div className="-my-2 flex flex-wrap items-center gap-x-8">
+            {[...NAV, { label: "Contact", href: "/#contact" }].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="inline-flex h-11 items-center text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+              >
+                {item.label}
+              </Link>
+            ))}
+            <button
+              type="button"
+              onClick={toggleDarkMode}
+              className="inline-flex h-11 items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:hidden"
+            >
+              <ThemeIcon className="h-4 w-4" aria-hidden />
+              {themeLabel}
+            </button>
           </div>
         </div>
       </footer>

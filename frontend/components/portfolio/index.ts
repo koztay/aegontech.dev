@@ -1,2 +1,2 @@
-export { PortfolioCard } from "./PortfolioCard";
-export { PortfolioGrid } from "./PortfolioGrid";
+export { PortfolioIndex } from "./PortfolioIndex";
+export { PortfolioRow } from "./PortfolioRow";

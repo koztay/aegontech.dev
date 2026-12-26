@@ -2,20 +2,17 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, ArrowUpRight, Smartphone, Globe } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { buildPageMeta, buildCreativeWorkSchema, buildBreadcrumbSchema } from "@/lib/seo/meta";
-import { getPortfolioItemBySlug } from "@/lib/data/portfolio";
+import { getAllPortfolioItems, getPortfolioItemBySlug } from "@/lib/data/portfolio";
+import { nextItem, platformsOf } from "@/lib/portfolio";
+import { PortfolioRow } from "@/components/portfolio";
+import { StartProject } from "@/components/shell/StartProject";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { PublicShell } from "@/components/shell/PublicShell";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://aegontech.dev";
 
-const navigationItems = [
-  { label: "Work", href: "/#work" },
-  { label: "Portfolio", href: "/portfolio" },
-  { label: "Blog", href: "/blog" },
-  { label: "Contact", href: "/#contact" },
-];
 
 export async function generateMetadata({
   params,
@@ -26,7 +23,7 @@ export async function generateMetadata({
   const item = await getPortfolioItemBySlug(slug);
 
   return buildPageMeta({
-    title: item?.title ?? "Portfolio item",
+    title: item ? `${item.title} - Aegontech.dev` : "Portfolio item",
     description: item?.description ?? "Recent work showcase",
     url: `${SITE_URL}/portfolio/${slug}`,
     image: item?.screenshot,
@@ -46,7 +43,8 @@ export default async function PortfolioDetailPage({
     notFound();
   }
 
-  const isMobile = item.type === "mobile";
+  const platforms = platformsOf(item).join(", ");
+  const next = nextItem(await getAllPortfolioItems(), item);
 
   const creativeWorkSchema = buildCreativeWorkSchema({
     name: item.title,
@@ -55,7 +53,7 @@ export default async function PortfolioDetailPage({
     image: item.screenshot,
     keywords: [item.type === "saas" ? "SaaS" : "Mobile App"],
     applicationCategory: item.type === "saas" ? "BusinessApplication" : "MobileApplication",
-    operatingSystem: item.type === "saas" ? "Web Browser" : "iOS, Android",
+    operatingSystem: platforms || "Web",
   });
 
   const breadcrumbSchema = buildBreadcrumbSchema({
@@ -73,47 +71,44 @@ export default async function PortfolioDetailPage({
   ].filter(Boolean) as { label: string; href: string }[];
 
   return (
-    <PublicShell navigationItems={navigationItems} currentPath="/portfolio">
+    <PublicShell currentPath="/portfolio">
       <JsonLd schema={creativeWorkSchema} />
       <JsonLd schema={breadcrumbSchema} />
 
-      <article className="py-20 sm:py-24">
+      <article className="py-12 sm:py-16">
         <div className="mx-auto max-w-6xl px-6 sm:px-8 lg:px-12">
           <Link
             href="/portfolio"
-            className="link-under font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground hover:text-foreground"
+            className="inline-flex h-11 items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
-            <ArrowLeft className="h-3.5 w-3.5" /> Back to portfolio
+            <ArrowLeft className="h-4 w-4" /> Back to portfolio
           </Link>
 
-          <header className="mt-10 border-b border-border pb-10">
-            <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-              {isMobile ? (
-                <Smartphone className="h-3.5 w-3.5 text-signal" />
-              ) : (
-                <Globe className="h-3.5 w-3.5 text-signal" />
-              )}
-              {isMobile ? "Mobile App · iOS / Android" : "SaaS · Web"}
-            </div>
-            <h1 className="mt-5 text-display font-semibold text-foreground">
+          <header className="mt-6">
+            <h1 className="text-balance text-display font-semibold text-foreground">
               {item.title}
             </h1>
             {item.description ? (
-              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">
+              <p className="mt-6 max-w-[62ch] text-lg leading-relaxed text-muted-foreground">
                 {item.description}
               </p>
             ) : null}
+            {platforms ? (
+              <p className="mt-5 text-base font-medium text-foreground">
+                Available on {platforms}
+              </p>
+            ) : null}
             {links.length > 0 && (
-              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 font-mono text-[11px] uppercase tracking-[0.16em]">
+              <div className="mt-8 flex flex-wrap gap-3">
                 {links.map((l) => (
                   <a
                     key={l.href}
                     href={l.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="link-under text-foreground/80 hover:text-signal"
+                    className="btn-quiet"
                   >
-                    {l.label} <ArrowUpRight className="h-3.5 w-3.5" />
+                    {l.label} <ArrowUpRight className="h-4 w-4" />
                   </a>
                 ))}
               </div>
@@ -124,9 +119,9 @@ export default async function PortfolioDetailPage({
             <div className="panel mt-12 overflow-hidden rounded-md">
               <Image
                 src={item.screenshot}
-                alt={item.title}
+                alt={`${item.title} screenshot`}
                 width={1920}
-                height={1080}
+                height={1200}
                 className="h-auto w-full"
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 1152px"
                 quality={90}
@@ -134,8 +129,18 @@ export default async function PortfolioDetailPage({
               />
             </div>
           ) : null}
+
+          {next ? (
+            <section className="mt-16">
+              <h2 className="text-xl font-semibold text-foreground">Next product</h2>
+              <div className="mt-4 border-y border-border">
+                <PortfolioRow item={next} heading="h3" />
+              </div>
+            </section>
+          ) : null}
         </div>
       </article>
+      <StartProject />
     </PublicShell>
   );
 }

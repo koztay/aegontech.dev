@@ -90,6 +90,50 @@ export async function getBlogIndex(): Promise<BlogPost[]> {
   return [SAMPLE_POST];
 }
 
+const BLOG_PAGE_SIZE = 6;
+
+/** One page of published posts, newest first. */
+export async function getBlogPage(
+  page: number
+): Promise<{ posts: BlogPost[]; page: number; totalPages: number }> {
+  const db = getDb();
+  const countRes = await db
+    .from("blog_posts")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "published");
+  if (countRes.error) throw new Error(countRes.error.message);
+  const totalPages = Math.max(1, Math.ceil((countRes.count ?? 0) / BLOG_PAGE_SIZE));
+  if (page > totalPages) return { posts: [], page, totalPages };
+
+  const from = (page - 1) * BLOG_PAGE_SIZE;
+  const rows = reviveRows<any>(
+    unwrap(
+      await db
+        .from("blog_posts")
+        .select("id, slug, title, excerpt, featured_image, published_at, status")
+        .eq("status", "published")
+        .order("published_at", { ascending: false })
+        .order("id")
+        .range(from, from + BLOG_PAGE_SIZE - 1)
+    )
+  );
+
+  return {
+    posts: rows.map((row) => ({
+      id: row.id,
+      slug: row.slug,
+      title: row.title,
+      excerpt: row.excerpt,
+      content: "",
+      featuredImage: row.featured_image,
+      publishedAt: new Date(row.published_at).toISOString(),
+      status: row.status,
+    })),
+    page,
+    totalPages,
+  };
+}
+
 export async function getAllBlogSlugs(): Promise<{ slug: string; publishedAt: string }[]> {
   try {
     const rows = reviveRows<any>(

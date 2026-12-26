@@ -1,4 +1,4 @@
-import type { HeroContent, ContactInfo, TeamMember, Testimonial } from "@/lib/types";
+import type { HeroContent, ContactInfo } from "@/lib/types";
 
 export function getHeroContent(): HeroContent {
     return {
@@ -18,74 +18,4 @@ export function getContactInfo(): ContactInfo {
         phone: "+1 (302) 306-9846",
         mapEmbedUrl: `https://www.google.com/maps/embed/v1/place?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || ''}&q=8+The+Green+Suite+B,Dover,DE+19901,USA`,
     };
-}
-
-export function getTeamMembers(): TeamMember[] {
-    return [
-        {
-            id: "1",
-            name: "Alex Chen",
-            role: "CEO & Founder",
-            bio: "15+ years in software development. Previously led engineering at a Fortune 500 tech company.",
-            photoUrl: "",
-        },
-        {
-            id: "2",
-            name: "Sarah Johnson",
-            role: "CTO",
-            bio: "Full-stack architect with expertise in scalable cloud systems and microservices.",
-            photoUrl: "",
-        },
-        {
-            id: "3",
-            name: "Marcus Williams",
-            role: "Lead Designer",
-            bio: "Award-winning designer focused on creating exceptional user experiences.",
-            photoUrl: "",
-        },
-        {
-            id: "4",
-            name: "Emily Rodriguez",
-            role: "Mobile Lead",
-            bio: "iOS and Android specialist with 20+ apps shipped to the App Store and Play Store.",
-            photoUrl: "",
-        },
-    ];
-}
-
-export function getTestimonials(): Testimonial[] {
-    return [
-        {
-            id: "1",
-            quote:
-                "AEGONTECH transformed our vision into a polished product that our users love. Their attention to detail is unmatched.",
-            clientName: "Michael Foster",
-            clientCompany: "TechVentures Inc.",
-            clientPhotoUrl: "",
-        },
-        {
-            id: "2",
-            quote:
-                "Working with AEGONTECH was seamless. They delivered on time, on budget, and exceeded our expectations.",
-            clientName: "Jennifer Martinez",
-            clientCompany: "StartupFlow",
-            clientPhotoUrl: "",
-        },
-        {
-            id: "3",
-            quote:
-                "Their mobile app development expertise helped us launch on both platforms simultaneously. Highly recommended!",
-            clientName: "David Park",
-            clientCompany: "MobileFirst Solutions",
-            clientPhotoUrl: "",
-        },
-        {
-            id: "4",
-            quote:
-                "The SaaS platform they built for us handles thousands of users daily without breaking a sweat.",
-            clientName: "Lisa Thompson",
-            clientCompany: "CloudScale Corp",
-            clientPhotoUrl: "",
-        },
-    ];
 }

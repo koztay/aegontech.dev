@@ -1,10 +1,5 @@
 export { HeroSection } from "./HeroSection";
-export { Ticker } from "./Ticker";
 export { SelectedWork } from "./SelectedWork";
 export { Practice } from "./Practice";
 export { Method } from "./Method";
-export { Voices } from "./Voices";
-export { StudioRoster } from "./StudioRoster";
 export { ContactSection } from "./ContactSection";
-export { SpineRail } from "./SpineRail";
-export { Reveal } from "./Reveal";

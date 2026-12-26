@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { submitContactForm } from "@/lib/data/landing";
+import { contactError } from "@/lib/contact";
 
 export async function POST(request: Request) {
     try {
@@ -12,11 +13,14 @@ export async function POST(request: Request) {
             request.headers.get("x-real-ip") ||
             undefined;
 
-        if (!name || !email || !message) {
-            return NextResponse.json(
-                { error: "Missing required fields" },
-                { status: 400 }
-            );
+        // Hidden field people never see: only bots fill it in
+        if (body.extra_info) {
+            return NextResponse.json({ success: true });
+        }
+
+        const invalid = contactError(body);
+        if (invalid) {
+            return NextResponse.json({ error: invalid }, { status: 400 });
         }
 
         await submitContactForm({ name, email, message, userAgent, ip, from });

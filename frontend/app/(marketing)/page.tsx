@@ -1,22 +1,14 @@
 import {
   HeroSection,
-  Ticker,
   SelectedWork,
   Practice,
   Method,
-  Voices,
-  StudioRoster,
   ContactSection,
-  SpineRail,
 } from "@/components/landing";
-import type { SpineSection } from "@/components/landing/SpineRail";
 import { PublicShell } from "@/components/shell/PublicShell";
 import { JsonLd } from "@/components/seo/JsonLd";
-import {
-  getContactInfo,
-  getTeamMembers,
-  getTestimonials,
-} from "@/lib/data/static";
+import { getContactInfo } from "@/lib/data/static";
+import { pickFeatured } from "@/lib/portfolio";
 import { buildPageMeta, buildWebsiteSchema } from "@/lib/seo/meta";
 import type { Metadata } from "next";
 import { getServices } from "@/lib/data/landing";
@@ -32,16 +24,6 @@ export const metadata: Metadata = buildPageMeta({
   type: "website",
 });
 
-const SPINE: SpineSection[] = [
-  { id: "hero", index: "00", label: "Index" },
-  { id: "work", index: "01", label: "Work" },
-  { id: "practice", index: "02", label: "Practice" },
-  { id: "method", index: "03", label: "Method" },
-  { id: "voices", index: "04", label: "Voices" },
-  { id: "studio", index: "05", label: "Studio" },
-  { id: "contact", index: "06", label: "Contact" },
-];
-
 export default async function MarketingPage() {
   const services = await getServices();
   const portfolioItems = await getAllPortfolioItems();
@@ -49,8 +31,6 @@ export default async function MarketingPage() {
   const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://aegontech.dev";
 
   const contactInfo = getContactInfo();
-  const teamMembers = getTeamMembers();
-  const testimonials = getTestimonials();
 
   const websiteSchema = buildWebsiteSchema({
     name: "Aegontech.dev",
@@ -60,24 +40,17 @@ export default async function MarketingPage() {
     logo: `${SITE_URL}/assets/aegontech-logo.png`,
   });
 
-  const navigationItems = [
-    { label: "Work", href: "/#work" },
-    { label: "Portfolio", href: "/portfolio" },
-    { label: "Blog", href: "/blog" },
-    { label: "Contact", href: "/#contact" },
-  ];
 
   return (
-    <PublicShell navigationItems={navigationItems} currentPath="/">
+    <PublicShell currentPath="/">
       <JsonLd schema={websiteSchema} />
-      <SpineRail sections={SPINE} />
-      <HeroSection shippedCount={portfolioItems.length} />
-      <Ticker />
-      <SelectedWork items={portfolioItems} />
-      <Practice services={services} />
+      <HeroSection />
+      <SelectedWork
+        items={pickFeatured(portfolioItems)}
+        total={portfolioItems.length}
+      />
+      <Practice services={services} items={portfolioItems} />
       <Method />
-      <Voices testimonials={testimonials} />
-      <StudioRoster members={teamMembers} />
       <ContactSection contactInfo={contactInfo} />
     </PublicShell>
   );

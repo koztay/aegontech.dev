@@ -1,24 +1,27 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("blog rendering", () => {
-  test("renders sample blog with schema and images", async ({ page }) => {
-    await page.goto("/blog/sample-post");
+  test("index links to a post that renders with its schema", async ({ page }) => {
+    await page.goto("/blog");
+    await expect(page.getByRole("heading", { level: 1, name: "Blog" })).toBeVisible();
 
-    await expect(page.getByTestId("blog-title")).toHaveText(/Shipping Fast/i);
-    await expect(page.getByTestId("featured-image")).toBeVisible();
-    const inlineImages = page.getByTestId("inline-image");
-    await expect(inlineImages).toHaveCount(2);
+    const post = page.locator('main a[href^="/blog/"]').first();
+    const title = await post.getByRole("heading").innerText();
+    await post.click();
 
-    const ogTitle = await page.locator('meta[property="og:title"]').getAttribute("content");
-    expect(ogTitle).toMatch(/Shipping Fast/i);
-
-    const schema = await page.locator('script[type="application/ld+json"]').textContent();
-    expect(schema).toContain("Article");
+    await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+    const schemas = await page.locator('script[type="application/ld+json"]').allTextContents();
+    expect(schemas.some((s) => s.includes('"Article"'))).toBe(true);
+    await expect(page.locator("article")).not.toContainText("<p>");
   });
 
-  test("blog index lists posts", async ({ page }) => {
+  test("browser back returns to the earlier page of posts", async ({ page }) => {
     await page.goto("/blog");
-    await expect(page.getByRole("heading", { level: 1, name: /Inside the studio/i })).toBeVisible();
-    await expect(page.getByRole("link", { name: /Shipping Fast With Clarity/i })).toBeVisible();
+    const first = page.locator('main a[href^="/blog/"]').first();
+    const href = await first.getAttribute("href");
+    await page.getByRole("link", { name: "Next page" }).click();
+    await page.waitForURL(/page=2/);
+    await page.goBack();
+    await expect(first).toHaveAttribute("href", href!);
   });
 });
