@@ -1,6 +1,4 @@
 const ITEMS = [
-  "Dolfy",
-  "Dialable",
   "Maximus IPTV",
   "SaaS Platforms",
   "Mobile Apps",

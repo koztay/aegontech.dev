@@ -62,9 +62,9 @@ describe("lib/data/portfolio", () => {
   it("falls back to placeholders on error or empty", async () => {
     const { getAllPortfolioItems } = await import("@/lib/data/portfolio");
     db.queue("portfolio_items", { error: { message: "x" } });
-    expect((await getAllPortfolioItems())[0].id).toBe("dialable");
+    expect((await getAllPortfolioItems())[0].id).toBe("maximus");
     db.queue("portfolio_items", { data: [] });
-    expect((await getAllPortfolioItems())[0].id).toBe("dialable");
+    expect((await getAllPortfolioItems())[0].id).toBe("maximus");
   });
 });
 

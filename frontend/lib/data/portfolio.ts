@@ -7,16 +7,6 @@ export type { PortfolioItem } from "@/lib/types";
 
 const PLACEHOLDER_ITEMS: PortfolioItem[] = [
   {
-    id: "dialable",
-    title: "Dialable",
-    description: "Global SaaS dialer platform with competitive international rates",
-    type: "saas",
-    screenshot: "https://picsum.photos/seed/dialable1234/400/300",
-    links: {
-      website: "https://www.dialable.world",
-    },
-  },
-  {
     id: "maximus",
     title: "Maximus IPTV Player",
     description:
