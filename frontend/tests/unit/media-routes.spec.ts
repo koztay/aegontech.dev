@@ -1,3 +1,5 @@
+// @vitest-environment node
+// Node, not jsdom: jsdom replaces FormData/File with its own classes, which Request cannot serialize as multipart.
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { db } from "./helpers/supabase-mock";
 import { validCookie } from "./helpers/auth";

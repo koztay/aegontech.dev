@@ -8,7 +8,7 @@ export type { PortfolioItem } from "@/lib/types";
 const PLACEHOLDER_ITEMS: PortfolioItem[] = [
   {
     id: "maximus",
-    title: "Maximus IPTV Player",
+    title: "Maximus: IPTV Player",
     description:
       "Feature-rich IPTV player for iPhone, iPad, Android and Android TV — M3U and Xtream Codes, live EPG, casting, and offline downloads",
     type: "mobile",
@@ -18,16 +18,6 @@ const PLACEHOLDER_ITEMS: PortfolioItem[] = [
       appStore:
         "https://apps.apple.com/app/maximus-iptv-player-m3u-xtream/id6744410529",
       playStore: "https://play.google.com/store/apps/details?id=com.aegontech.maximus",
-    },
-  },
-  {
-    id: "cloudsync",
-    title: "CloudSync Pro",
-    description: "Enterprise file synchronization and collaboration platform",
-    type: "saas",
-    screenshot: "https://picsum.photos/seed/cloudsync9012/400/300",
-    links: {
-      website: "https://cloudsync.example.com",
     },
   },
 ];

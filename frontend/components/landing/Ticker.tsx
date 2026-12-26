@@ -1,5 +1,11 @@
 const ITEMS = [
-  "Maximus IPTV",
+  "Remotic: TV Remote",
+  "Pinle",
+  "Maximus: IPTV Player",
+  "takvim.in",
+  "Mimicall",
+  "Organik.se",
+  "Çevre Temiz",
   "SaaS Platforms",
   "Mobile Apps",
   "AI & Machine Learning",
