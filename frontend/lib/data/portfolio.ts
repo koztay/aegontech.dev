@@ -10,7 +10,7 @@ const PLACEHOLDER_ITEMS: PortfolioItem[] = [
     id: "maximus",
     title: "Maximus: IPTV Player",
     description:
-      "Feature-rich IPTV player for iPhone, iPad, Android and Android TV — M3U and Xtream Codes, live EPG, casting, and offline downloads",
+      "Feature-rich IPTV player for iPhone, iPad, Apple TV, Android and Android TV — M3U and Xtream Codes, live EPG, casting, and offline downloads",
     type: "mobile",
     screenshot: "https://picsum.photos/seed/maximus5678/400/300",
     links: {
