@@ -24,14 +24,17 @@
       "Xtream Codes",
       "M3U"
     ],
-    "endpointSensitivity": 0,
-    "endpointLatencyAdjustmentLevel": 1,
-    "maxEndpointDelayMs": 1000
+    "endpointSensitivity": -0.3,
+    "endpointLatencyAdjustmentLevel": 0,
+    "maxEndpointDelayMs": 1500
   },
   "voice": {
     "provider": "vapi",
     "voiceId": "Elliot",
     "version": "2",
     "language": "auto"
+  },
+  "startSpeakingPlan": {
+    "waitSeconds": 0.6
   }
 }
