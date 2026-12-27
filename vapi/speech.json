@@ -1,0 +1,31 @@
+{
+  "transcriber": {
+    "provider": "soniox",
+    "model": "stt-rt-v6",
+    "languages": [
+      "en",
+      "tr"
+    ],
+    "customVocabulary": [
+      "AEGONTECH",
+      "Maximus IPTV Player",
+      "Mimicall",
+      "Remotic",
+      "takvim.in",
+      "takvim",
+      "Pinle",
+      "Çevre Temiz",
+      "Organik.se",
+      "Dialable",
+      "Dolfy",
+      "Xtream Codes",
+      "M3U"
+    ]
+  },
+  "voice": {
+    "provider": "vapi",
+    "voiceId": "Elliot",
+    "version": "2",
+    "language": "auto"
+  }
+}
