@@ -35,6 +35,43 @@
     "language": "auto"
   },
   "startSpeakingPlan": {
-    "waitSeconds": 1.4
+    "waitSeconds": 0.4,
+    "smartEndpointingPlan": {
+      "provider": "vapi"
+    },
+    "transcriptionEndpointingPlan": {
+      "onPunctuationSeconds": 2.2,
+      "onNoPunctuationSeconds": 2.5,
+      "onNumberSeconds": 2.5
+    },
+    "customEndpointingRules": [
+      {
+        "type": "both",
+        "assistantRegex": "Which language would you like",
+        "customerRegex": "^\\W*\\S+(\\s+\\S+)?\\W*$",
+        "timeoutSeconds": 0.7
+      },
+      {
+        "type": "customer",
+        "regex": "\\?\\s*$",
+        "timeoutSeconds": 0.5
+      },
+      {
+        "type": "customer",
+        "regex": "^\\W*((yes|yeah|yep|no|nope|okay|ok|sure|correct|that's right|that's all|thanks|thank you|bye|goodbye|evet|hayır|tamam|doğru|teşekkürler|teşekkür ederim|sağ olun|hoşça kalın|görüşürüz|sí|si|vale|correcto|gracias|muchas gracias|adiós|ja|nein|genau|richtig|danke|vielen dank|tschüss|auf wiederhören|oui|non|d'accord|exact|merci|merci beaucoup|au revoir)[\\s,.!]*)+$",
+        "regexOptions": [
+          {
+            "type": "ignore-case",
+            "enabled": true
+          }
+        ],
+        "timeoutSeconds": 0.6
+      },
+      {
+        "type": "customer",
+        "regex": "\\S",
+        "timeoutSeconds": 2.2
+      }
+    ]
   }
 }
