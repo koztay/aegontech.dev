@@ -35,6 +35,6 @@
     "language": "auto"
   },
   "startSpeakingPlan": {
-    "waitSeconds": 0.6
+    "waitSeconds": 1.4
   }
 }
