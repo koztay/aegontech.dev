@@ -46,10 +46,15 @@
     },
     "customEndpointingRules": [
       {
-        "type": "both",
-        "assistantRegex": "Which language would you like",
-        "customerRegex": "^\\W*\\S+(\\s+\\S+)?\\W*$",
-        "timeoutSeconds": 0.7
+        "type": "customer",
+        "regex": "^\\W*(english|ingilizce|inglés|englisch|anglais|español|espanol|spanish|ispanyolca|İspanyolca|spanisch|espagnol|deutsch|german|almanca|alemán|allemand|français|francais|french|fransızca|francés|französisch|türkçe|turkce|turkish|turco|türkisch|turc)(\\s+(please|lütfen|por favor|bitte|s'il vous plaît))?[\\s,.!]*$",
+        "regexOptions": [
+          {
+            "type": "ignore-case",
+            "enabled": true
+          }
+        ],
+        "timeoutSeconds": 0.6
       },
       {
         "type": "customer",
