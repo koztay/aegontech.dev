@@ -1,1 +1,1 @@
-Hello, and thank you for calling AEGONTECH. You're speaking with our virtual assistant, and this call is recorded. How can I help you today?
+Hello, and thank you for calling AEGONTECH. I'm the virtual assistant, and this call is recorded. Which language would you like to speak: English, Español, Deutsch, Français, or Türkçe?

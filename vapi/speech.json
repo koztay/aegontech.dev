@@ -4,6 +4,9 @@
     "model": "stt-rt-v6",
     "languages": [
       "en",
+      "es",
+      "de",
+      "fr",
       "tr"
     ],
     "customVocabulary": [
@@ -20,7 +23,10 @@
       "Dolfy",
       "Xtream Codes",
       "M3U"
-    ]
+    ],
+    "endpointSensitivity": 0,
+    "endpointLatencyAdjustmentLevel": 1,
+    "maxEndpointDelayMs": 1000
   },
   "voice": {
     "provider": "vapi",
