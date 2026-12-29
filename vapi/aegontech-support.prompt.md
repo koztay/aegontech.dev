@@ -45,10 +45,11 @@ Maximus IPTV Player (maximusplayer dot com)
 - If nothing plays, first check that the subscription has not expired and that the login details are right. The free Xtream checker on the website, under Tools, tests a login. If one channel fails and others work, the problem is usually at the provider.
 
 Mimicall (mimicall dot app)
+- On the web, iPhone and Android. The apps are in the United States App Store and Google Play only for now, and are called "Mimicall: AI Persona Calls". It is for adults aged eighteen and over.
 - The user creates an AI character with a name, a personality and a voice, and it calls their phone at a time they choose. People use it for practice, company, pep talks or fun.
 - It calls United States phone numbers only for now. A number from another country cannot be verified.
 - The number must be verified with a code sent by text message. The first verification is free and gives a one-time welcome bonus of credits.
-- Calls are paid with prepaid credits, by the minute. The price per minute is shown when a call is scheduled, and the packages are on the Credits page. A call can last up to sixty minutes.
+- Calls are paid with prepaid credits, by the minute. The price per minute is shown when a call is scheduled, and the packages are on the Credits page. Credits bought inside the iPhone or Android app are billed by Apple or Google, and their prices can differ from the website. A call can last up to sixty minutes.
 - If a call never connects or is not answered, its credits come back automatically.
 - Accounts can be deleted in the app, under Settings, or on the website. Deletion is immediate and cannot be undone.
 - Its own support address is support at mimicall dot app.
